@@ -56,6 +56,7 @@ def clean_and_split_sales(df_raw: pd.DataFrame):
       & (df["State"] == "Vermont")
       & (df["Postal Code"].isna())
   )
+  df["Postal Code"] = df["Postal Code"].astype("string").str.replace(r"\.0$", "", regex=True)
   df.loc[burlington_mask, "Postal Code"] = "05401"
 
   postal_num = pd.to_numeric(df["Postal Code"], errors="coerce")

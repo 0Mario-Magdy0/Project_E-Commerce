@@ -5,12 +5,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.config import get_input_path  # noqa: E402
-from src.extract import extract_from_file  # noqa: E402
-from src.load.db import get_engine, load_to_staging  # noqa: E402
-from src.logger import get_logger  # noqa: E402
-from src.transform.clean import transform_sales  # noqa: E402
-from src.validate.validators import validate_and_split, validate_schema  # noqa: E402
+from src.config import get_input_path  
+from src.extract import extract_from_file  
+from src.load.db import get_engine, load_to_staging 
+from src.logger import get_logger  
+from src.transform.clean import transform_sales  
+from src.validate.validators import validate_and_split, validate_schema  
 
 log = get_logger("run_etl")
 

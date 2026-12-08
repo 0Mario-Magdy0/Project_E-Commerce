@@ -1,0 +1,52 @@
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: ecommerce_oracle
+    environment:
+      ORACLE_PASSWORD: oracle
+      APP_USER: ecom
+      APP_USER_PASSWORD: ecom
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  airflow:
+    build: .
+    container_name: ecommerce_airflow
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      DB_USER: ${DB_USER:-ecom}
+      DB_PASSWORD: ${DB_PASSWORD:-ecom}
+      DB_HOST: oracle
+      DB_PORT: "1521"
+      DB_SERVICE: XEPDB1
+      DB_DSN: oracle:1521/XEPDB1
+      INPUT_CSV_PATH: /opt/airflow/data/raw/train.csv
+      AIRFLOW_CONN_ORACLE_DW_CONN: "oracle://${DB_USER:-ecom}:${DB_PASSWORD:-ecom}@oracle:1521/?service_name=XEPDB1"
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./sql:/opt/airflow/sql
+      - ./scripts:/opt/airflow/scripts
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - airflow-logs:/opt/airflow/logs
+    ports:
+      - "8080:8080"
+    command: airflow standalone
+
+volumes:
+  oracle-data:
+  airflow-logs:

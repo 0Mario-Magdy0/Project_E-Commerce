@@ -1,5 +1,0 @@
-pandas
-requests
-oracledb
-apache-airflow-providers-oracle
-python-dotenv
